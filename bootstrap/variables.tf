@@ -4,6 +4,19 @@ variable "region" {
   default     = "us-east-1"
 }
 
+
+variable "github_owner_id" {
+  description = "Numeric ID of the GitHub account that owns the repository. Part of the OIDC subject."
+  type        = string
+  default     = "12909665"
+}
+
+variable "github_repo_id" {
+  description = "Numeric ID of the repository. Part of the OIDC subject."
+  type        = string
+  default     = "1442488116"
+}
+
 variable "name_prefix" {
   description = "Prefix for resources the Sentinel platform creates (used to scope the deploy role)."
   type        = string
