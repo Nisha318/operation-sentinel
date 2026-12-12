@@ -13,7 +13,7 @@ locals {
         "PutBucketPolicy",
         "PutBucketAcl",
         "PutBucketPublicAccessBlock",
-        "DeleteBucketPublicAccessBlock",     
+        "DeleteBucketPublicAccessBlock",
       ]
       errorCode = [{ exists = false }]
     }
