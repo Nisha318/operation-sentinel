@@ -66,9 +66,9 @@ jobs:
       contents: read
     # Same inputs as deploy.yml, so the plan OPA judges here is the plan that would be applied.
     env:
-      TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
-      TF_VAR_authorized_actor_arns: '["${{ vars.AWS_DEPLOY_ROLE_ARN }}"]'
-      TF_VAR_release_principal_arns: ${{ vars.RELEASE_PRINCIPAL_ARNS || '[]' }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_authorized_actor_arns: '["${{ secrets.AWS_DEPLOY_ROLE_ARN }}"]'
+      TF_VAR_release_principal_arns: ${{ secrets.RELEASE_PRINCIPAL_ARNS || '[]' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
@@ -77,17 +77,18 @@ jobs:
           terraform_wrapper: false
       - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
-          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
       - name: Plan (read only, no state lock)
         working-directory: envs/dev
         run: |
           terraform init -input=false \
-            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
             -backend-config="key=operation-sentinel/dev/terraform.tfstate" \
             -backend-config="region=${AWS_REGION}" \
             -backend-config="encrypt=true" \
-            -backend-config="kms_key_id=${{ vars.TF_STATE_KMS_KEY_ARN }}"
+            -backend-config="kms_key_id=${{ secrets.TF_STATE_KMS_KEY_ARN }}"
           terraform plan -input=false -lock=false -out=tfplan
           terraform show -json tfplan > plan.json
       - name: Policy gate (OPA via conftest)
