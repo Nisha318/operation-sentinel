@@ -35,9 +35,9 @@ jobs:
     # Same inputs as the PR plan in ci.yml. RELEASE_PRINCIPAL_ARNS is a JSON list repository
     # variable. Without it every apply would reset the release list to empty.
     env:
-      TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
-      TF_VAR_authorized_actor_arns: '["${{ vars.AWS_DEPLOY_ROLE_ARN }}"]'
-      TF_VAR_release_principal_arns: ${{ vars.RELEASE_PRINCIPAL_ARNS || '[]' }}
+      TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_authorized_actor_arns: '["${{ secrets.AWS_DEPLOY_ROLE_ARN }}"]'
+      TF_VAR_release_principal_arns: ${{ secrets.RELEASE_PRINCIPAL_ARNS || '[]' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -50,17 +50,18 @@ jobs:
           terraform_wrapper: false
       - uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
       - name: Plan
         working-directory: envs/dev
         run: |
           terraform init -input=false \
-            -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}" \
+            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
             -backend-config="key=operation-sentinel/dev/terraform.tfstate" \
             -backend-config="region=${AWS_REGION}" \
             -backend-config="encrypt=true" \
-            -backend-config="kms_key_id=${{ vars.TF_STATE_KMS_KEY_ARN }}" \
+            -backend-config="kms_key_id=${{ secrets.TF_STATE_KMS_KEY_ARN }}" \
             -backend-config="use_lockfile=true"
           terraform plan -input=false -out=tfplan
           terraform show -json tfplan > plan.json

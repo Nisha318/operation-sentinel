@@ -18,7 +18,7 @@ data "aws_iam_openid_connect_provider" "github" {
 
 locals {
   oidc_provider_arn = var.create_oidc_provider ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
-  repo_ref          = "${var.github_org}/${var.github_repo}"
+  repo_ref          = "${var.github_org}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}"
 }
 
 data "aws_iam_policy_document" "plan_trust" {

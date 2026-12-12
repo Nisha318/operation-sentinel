@@ -13,10 +13,7 @@ locals {
         "PutBucketPolicy",
         "PutBucketAcl",
         "PutBucketPublicAccessBlock",
-        # CloudTrail logs the DeletePublicAccessBlock API as DeleteBucketPublicAccessBlock.
-        # The API name is kept as well so the rule survives either spelling.
         "DeleteBucketPublicAccessBlock",
-        "DeletePublicAccessBlock",
       ]
       errorCode = [{ exists = false }]
     }
